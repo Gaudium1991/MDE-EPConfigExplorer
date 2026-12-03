@@ -8,10 +8,13 @@ Lo stesso report si può reimportare come **baseline** per confrontarlo con la c
 
 > Lo strumento è **in sola lettura**: esegue esclusivamente chiamate `GET` e non modifica nulla nel tenant.
 
+![Dashboard del report](docs/screenshots/dashboard-dark.png)
+
 ---
 
 ## Indice
 
+- [Anteprima](#anteprima)
 - [Funzionalità](#funzionalità)
 - [Requisiti](#requisiti)
 - [Configurazione dell'App Registration](#configurazione-dellapp-registration)
@@ -28,9 +31,39 @@ Lo stesso report si può reimportare come **baseline** per confrontarlo con la c
 
 ---
 
+## Anteprima
+
+> Le immagini e i report demo usano **dati fittizi** (tenant `contoso-demo`), generati solo a scopo dimostrativo.
+
+| Dashboard (tema chiaro) | Dettaglio policy |
+|---|---|
+| ![Dashboard tema chiaro](docs/screenshots/dashboard-light.png) | ![Dettaglio policy](docs/screenshots/policy-detail.png) |
+| **Assegnazioni per gruppo** | **Tutte le impostazioni, filtrabili ed esportabili in CSV** |
+| ![Assegnazioni per gruppo](docs/screenshots/groups.png) | ![Tutte le impostazioni](docs/screenshots/settings.png) |
+
+**Report delle differenze**
+
+![Report differenze](docs/screenshots/diff.png)
+
+### Provare i report demo
+
+Nella cartella [`docs/demo`](docs/demo) ci sono report reali generati dallo script con dati fittizi:
+
+| File | Contenuto |
+|---|---|
+| [`demo-export.html`](docs/demo/demo-export.html) | Export della configurazione (baseline) |
+| [`demo-export-current.html`](docs/demo/demo-export-current.html) | Export della stessa configurazione dopo alcune modifiche |
+| [`demo-diff.html`](docs/demo/demo-diff.html) | Report delle differenze tra i due export |
+
+Scaricali e aprili nel browser. GitHub mostra il codice sorgente dei file HTML invece di visualizzarli. Il confronto si può anche rigenerare senza credenziali:
+
+```bash
+pwsh ./MDE-EPConfigExplorer.ps1 -Compare -Baseline ./docs/demo/demo-export.html -Other ./docs/demo/demo-export-current.html -Open
+```
+
 ## Funzionalità
 
-- **Export HTML navigabile**: un singolo file `.html`, senza dipendenze esterne, consultabile offline e condivisibile. Si naviga per categoria di policy, per gruppo assegnato e con ricerca full-text.
+- **Export HTML navigabile**: un singolo file `.html`, senza dipendenze esterne, consultabile offline e condivisibile. Ha una dashboard con grafici, tema chiaro e scuro, filtri combinabili, ricerca globale ed export CSV.
 - **Visibilità delle assegnazioni**: per ogni policy mostra gruppi inclusi ed esclusi, "Tutti i dispositivi" o "Tutti gli utenti" e i filtri di assegnazione. Per ogni gruppo mostra quali policy riceve. Evidenzia anche le policy non assegnate.
 - **Confronto configurazioni**: tra una baseline e il tenant attuale, oppure tra due export. Le differenze riguardano policy, impostazioni, assegnazioni, device group, tag e indicatori.
 - **Report delle differenze** esportabile in HTML.
@@ -217,23 +250,35 @@ Il report è un unico file HTML con CSS e JavaScript incorporati. Si apre in qua
 
 | Sezione | Contenuto |
 |---|---|
-| **Riepilogo** | Contatori (policy, destinazioni, policy non assegnate, dispositivi, device group, IoC), policy per categoria, dettagli dell'export, eventuali avvisi di raccolta |
-| **Tutte le policy** | Elenco completo delle policy, ognuna espandibile con dettagli, assegnazioni e impostazioni |
-| **Assegnazioni per gruppo** | Per ogni gruppo o destinazione, le policy incluse o escluse con relativo filtro e link alla policy |
+| **Dashboard** | Indicatori principali cliccabili; grafico ad anello delle policy per categoria; copertura (assegnate o no, canale di gestione, piattaforma, profili moderni o legacy); destinazioni con più policy; ultime modifiche; stato antivirus, onboarding e sensore dei dispositivi MDE |
+| **Tutte le policy** | Schede espandibili con dettagli, assegnazioni e impostazioni. Filtri combinabili per categoria (selezione multipla), piattaforma, canale di gestione, tipo di profilo e stato di assegnazione. Ordinamento per categoria, nome, ultima modifica o numero di impostazioni |
+| **Tutte le impostazioni** | Tabella unica di tutte le impostazioni di tutte le policy, con filtri per colonna, ordinamento, paginazione ed **export CSV** |
+| **Assegnazioni per gruppo** | Per ogni gruppo o destinazione, le policy incluse o escluse con il relativo filtro. Vista a **schede** o a **tabella** filtrabile ed esportabile |
 | **Policy non assegnate** | Policy presenti ma non applicate ad alcun dispositivo |
-| **Policy per categoria** | Una voce di menu per ogni categoria (Antivirus, Firewall, ASR, ...) |
-| **Device group e tag** | Inventario MDE aggregato |
-| **Dispositivi** | Elenco dei dispositivi, se incluso |
-| **Indicatori (IoC)** | Indicatori personalizzati |
+| **Categorie** | Una voce di menu per ogni categoria (Antivirus, Firewall, ASR, EDR, ...) |
+| **Device group e tag** | Grafici e tabelle dell'inventario MDE aggregato |
+| **Dispositivi** | Tabella dei dispositivi con filtri per OS, device group, onboarding, sensore, antivirus ed esposizione |
+| **Indicatori (IoC)** | Grafici per azione e tipo, tabella filtrabile ed esportabile |
 | **Avvisi** | Errori o limitazioni incontrati durante la raccolta |
 
 Altre caratteristiche:
 
-- **ricerca full-text** nella barra in alto, su nomi di policy, impostazioni, valori e gruppi. Le policy che contengono una corrispondenza vengono espanse automaticamente;
-- **ordinamento** delle tabelle con un clic sull'intestazione di colonna;
-- **navigazione con URL** (`#cat:Antivirus`, `#groups`, ...): i pulsanti avanti e indietro del browser funzionano e le sezioni si possono aprire con un link diretto;
-- pulsanti **Espandi tutto / Comprimi tutto**;
-- layout adatto alla **stampa** e all'esportazione in PDF dal browser.
+- **ricerca globale** nella barra in alto (scorciatoia `/`): cerca in policy, impostazioni, valori, gruppi, indicatori e dispositivi, e mostra i risultati raggruppati;
+- **termini cercati evidenziati**; nelle policy con corrispondenze solo in alcune impostazioni vengono mostrate quelle, con il pulsante "Mostra tutte";
+- **valori colorati per stato**: attivo o blocco in verde, audit in giallo, disattivato in grigio;
+- **tema chiaro e scuro**: rispetta la preferenza del sistema e si può cambiare con un clic;
+- **export CSV** di qualsiasi tabella, con le sole righe filtrate e separatore `;` compatibile con Excel in italiano;
+- **navigazione con URL** (`#cat:Antivirus`, `#groups`, `#policy:<id>`, ...): i pulsanti avanti e indietro del browser funzionano e le sezioni si possono aprire con un link diretto;
+- layout adatto alla **stampa** e all'esportazione in PDF: le sezioni vengono espanse automaticamente.
+
+### Report delle differenze
+
+- riepilogo baseline → confronto (origine, tenant, data, numero di policy), con avviso se i tenant sono diversi;
+- contatori cliccabili per tipo di modifica e grafici per area e per oggetto;
+- filtri per testo, tipo di modifica (selezione multipla), area e oggetto;
+- raggruppamento **per area**, **per oggetto** o **elenco** semplice;
+- valori **baseline in rosso** e **attuali in verde**, affiancati;
+- export CSV delle differenze filtrate.
 
 Il file contiene anche i dati strutturati della raccolta, in formato JSON in un blocco `<script type="application/json">`. È questo blocco che permette di reimportare il report come baseline.
 
