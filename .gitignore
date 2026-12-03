@@ -1,0 +1,13 @@
+# Report generati: contengono la configurazione del tenant, non vanno versionati
+MDE-EP-Exports/
+MDE-EP-Config_*.html
+MDE-EP-Diff_*.html
+
+# File locali con credenziali
+.env
+*.secret
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.vscode/
