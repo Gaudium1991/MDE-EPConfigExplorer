@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Confronto configurazioni MDE Endpoint Protection</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDE Endpoint Protection - configuration comparison</title>
 <style>:root{--bg:#f2f4f8;--bg2:#e9edf3;--panel:#ffffff;--panel2:#f8fafc;--ink:#0f172a;--ink2:#334155;--muted:#64748b;--line:#e2e8f0;
 --accent:#2563eb;--accent-soft:rgba(37,99,235,.10);--ok:#047857;--ok-soft:rgba(16,185,129,.14);--bad:#b91c1c;--bad-soft:rgba(239,68,68,.12);
 --warn:#b45309;--warn-soft:rgba(245,158,11,.16);--off:#475569;--off-soft:rgba(100,116,139,.14);--info:#1d4ed8;--info-soft:rgba(59,130,246,.13);
@@ -171,12 +171,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:34px 0 6px}
 </style></head>
 <body>
 <header class="top">
- <div class="brand"><div class="logo" id="logo"></div><div><h1>Confronto configurazioni</h1><small>Endpoint Protection &middot; Microsoft Defender for Endpoint</small></div></div>
- <div class="search"><span class="si" id="sIco"></span><input id="gq" type="search" placeholder="Filtra per policy, impostazione, valore..." autocomplete="off"><kbd>/</kbd></div>
- <button class="iconbtn" id="btnTheme" title="Tema chiaro / scuro"></button><button class="iconbtn" id="btnPrint" title="Stampa o salva in PDF"></button>
+ <div class="brand"><div class="logo" id="logo"></div><div><h1>Configuration comparison</h1><small>Endpoint Protection &middot; Microsoft Defender for Endpoint</small></div></div>
+ <div class="search"><span class="si" id="sIco"></span><input id="gq" type="search" placeholder="Filter by policy, setting, value..." autocomplete="off"><kbd>/</kbd></div>
+ <button class="iconbtn" id="btnTheme" title="Light / dark theme"></button><button class="iconbtn" id="btnPrint" title="Print or save as PDF"></button>
 </header>
 <main class="content" id="main"></main>
-<script type="application/json" id="diff-data">{"meta":{"generatedAt":"2026-12-03T19:50:56.4333760Z","baseline":{"source":"demo-export.html","tenantId":"contoso-demo.onmicrosoft.com","generatedAt":"2026-11-03T19:50:56.2973860Z","policies":14},"current":{"source":"Tenant live","tenantId":"contoso-demo.onmicrosoft.com","generatedAt":"2026-12-03T19:50:56.3201460Z","policies":14}},"items":[{"Change":"Modificato","Area":"Antivirus","Object":"AV - Exclusions SQL Servers","Setting":"Excluded Paths","Baseline":"C:\\Program Files\\Contoso\\Agent; D:\\SQLData\\*.mdf; D:\\SQLData\\*.ldf","Current":"C:\\Program Files\\Contoso\\Agent; D:\\SQLData\\*.mdf; D:\\SQLData\\*.ldf; C:\\Temp\\Build"},{"Change":"Rimosso","Area":"Antivirus","Object":"AV - Test (da eliminare)","Setting":"(intera policy)","Baseline":"2 impostazioni; assegnazioni: nessuna","Current":""},{"Change":"Rimosso","Area":"Antivirus","Object":"AV - Workstations Baseline","Setting":"[Assegnazione] Escluso: GRP-MDE-Pilot-Ring","Baseline":"assegnata","Current":""},{"Change":"Modificato","Area":"Antivirus","Object":"AV - Workstations Baseline","Setting":"Cloud Extended Timeout","Baseline":"30","Current":"50"},{"Change":"Aggiunto","Area":"App Control for Business","Object":"App Control - Managed Installer","Setting":"(intera policy)","Baseline":"","Current":"2 impostazioni; assegnazioni: Incluso: GRP-MDE-Pilot-Ring"},{"Change":"Modificato","Area":"Attack Surface Reduction","Object":"ASR - Rules Standard","Setting":"Attack Surface Reduction Rules \u003e Block process creations originating from PSExec and WMI commands","Baseline":"Audit","Current":"Block"},{"Change":"Modificato","Area":"Attack Surface Reduction","Object":"ASR - Rules Standard","Setting":"Attack Surface Reduction Rules \u003e Use advanced protection against ransomware","Baseline":"Block","Current":"Warn"},{"Change":"Aggiunto","Area":"MDE - Device group","Object":"Device group","Setting":"DG-Servers-DMZ","Baseline":"","Current":"presente"},{"Change":"Aggiunto","Area":"MDE - Indicatori (IoC)","Object":"Indicatore","Setting":"IpAddress: 198.51.100.77","Baseline":"","Current":"Azione=Block; Gravita=High; Titolo=Brute force source; Avviso=true; Scadenza=; Gruppi=Tutti i dispositivi"},{"Change":"Modificato","Area":"MDE - Indicatori (IoC)","Object":"Indicatore","Setting":"IpAddress: 203.0.113.45","Baseline":"Azione=Audit; Gravita=Medium; Titolo=Suspicious C2; Avviso=true; Scadenza=; Gruppi=DG-Servers-Prod","Current":"Azione=Block; Gravita=Medium; Titolo=Suspicious C2; Avviso=true; Scadenza=; Gruppi=DG-Servers-Prod"}]}</script>
+<script type="application/json" id="diff-data">{"meta":{"generatedAt":"2026-12-03T20:04:50.4697110Z","baseline":{"source":"demo-export.html","tenantId":"contoso-demo.onmicrosoft.com","generatedAt":"2026-11-03T20:04:50.3283190Z","policies":14},"current":{"source":"Live tenant","tenantId":"contoso-demo.onmicrosoft.com","generatedAt":"2026-12-03T20:04:50.3502850Z","policies":14}},"items":[{"Change":"Modified","Area":"Antivirus","Object":"AV - Exclusions SQL Servers","Setting":"Excluded Paths","Baseline":"C:\\Program Files\\Contoso\\Agent; D:\\SQLData\\*.mdf; D:\\SQLData\\*.ldf","Current":"C:\\Program Files\\Contoso\\Agent; D:\\SQLData\\*.mdf; D:\\SQLData\\*.ldf; C:\\Temp\\Build"},{"Change":"Removed","Area":"Antivirus","Object":"AV - Test (to be deleted)","Setting":"(entire policy)","Baseline":"2 settings; assignments: none","Current":""},{"Change":"Removed","Area":"Antivirus","Object":"AV - Workstations Baseline","Setting":"[Assignment] Excluded: GRP-MDE-Pilot-Ring","Baseline":"assigned","Current":""},{"Change":"Modified","Area":"Antivirus","Object":"AV - Workstations Baseline","Setting":"Cloud Extended Timeout","Baseline":"30","Current":"50"},{"Change":"Added","Area":"App Control for Business","Object":"App Control - Managed Installer","Setting":"(entire policy)","Baseline":"","Current":"2 settings; assignments: Included: GRP-MDE-Pilot-Ring"},{"Change":"Modified","Area":"Attack Surface Reduction","Object":"ASR - Rules Standard","Setting":"Attack Surface Reduction Rules \u003e Block process creations originating from PSExec and WMI commands","Baseline":"Audit","Current":"Block"},{"Change":"Modified","Area":"Attack Surface Reduction","Object":"ASR - Rules Standard","Setting":"Attack Surface Reduction Rules \u003e Use advanced protection against ransomware","Baseline":"Block","Current":"Warn"},{"Change":"Added","Area":"MDE - Device groups","Object":"Device group","Setting":"DG-Servers-DMZ","Baseline":"","Current":"present"},{"Change":"Added","Area":"MDE - Indicators (IoC)","Object":"Indicator","Setting":"IpAddress: 198.51.100.77","Baseline":"","Current":"Action=Block; Severity=High; Title=Brute force source; Alert=true; Expiration=; Groups=All devices"},{"Change":"Modified","Area":"MDE - Indicators (IoC)","Object":"Indicator","Setting":"IpAddress: 203.0.113.45","Baseline":"Action=Audit; Severity=Medium; Title=Suspicious C2; Alert=true; Expiration=; Groups=DG-Servers-Prod","Current":"Action=Block; Severity=Medium; Title=Suspicious C2; Alert=true; Expiration=; Groups=DG-Servers-Prod"}]}</script>
 <script>
 'use strict';
 function arr(x){return Array.isArray(x)?x:(x==null?[]:[x]);}
@@ -184,11 +184,12 @@ function esc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,function(c){ret
 function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
 function hl(t,q){var e=esc(t);if(!q)return e;var k=esc(q);if(!k)return e;return e.replace(new RegExp(reEsc(k),'gi'),function(m){return '<mark>'+m+'</mark>';});}
 function fd(s,d){if(!s)return '';var x=new Date(s);if(isNaN(x.getTime()))return String(s);
-  return d?x.toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'}):x.toLocaleString('it-IT',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
-function num(n){return Number(n||0).toLocaleString('it-IT');}
+  return d?x.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):x.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function num(n){return Number(n||0).toLocaleString('en-US');}
+function pl(n,s,p){var v=Number(String(n).replace(/[^0-9.-]/g,''));return (typeof n==='number'?num(n):n)+' '+(v===1?s:p);}
 function pct(a,b){return b?Math.round(a*100/b):0;}
 function rgba(hex,a){var n=parseInt(String(hex).slice(1),16);if(isNaN(n))return hex;return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
-function cmp(a,b){if(typeof a==='number'&&typeof b==='number')return a-b;return String(a==null?'':a).localeCompare(String(b==null?'':b),'it',{numeric:true,sensitivity:'base'});}
+function cmp(a,b){if(typeof a==='number'&&typeof b==='number')return a-b;return String(a==null?'':a).localeCompare(String(b==null?'':b),undefined,{numeric:true,sensitivity:'base'});}
 function debounce(fn,ms){var t;return function(){var a=arguments,s=this;clearTimeout(t);t=setTimeout(function(){fn.apply(s,a);},ms);};}
 function each(list,fn){Array.prototype.forEach.call(list||[],fn);}
 function uniqCount(vals){var m={};vals.forEach(function(v){m[v]=(m[v]||0)+1;});return Object.keys(m).sort(function(a,b){return cmp(a,b);}).map(function(k){return [k,m[k]];});}
@@ -232,28 +233,28 @@ function emptyState(t,icon){return '<div class="empty"><div class="ei">'+ico(ico
 function pageHead(t,sub,icon,c1,c2,act){return '<div class="ph"><div class="phi" style="background:linear-gradient(135deg,'+c1+','+(c2||c1)+')">'+ico(icon,22)+'</div><div><h2>'+t+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(act?'<div class="act">'+act+'</div>':'')+'</div>';}
 function kpi(icon,c1,c2,v,l,attr){return '<div class="kpi"'+(attr||'')+'><div class="ic" style="background:linear-gradient(135deg,'+c1+','+c2+')">'+ico(icon,18)+'</div><div class="v">'+v+'</div><div class="l">'+esc(l)+'</div></div>';}
 function panel(t,icon,body,sub){return '<div class="panel"><h3>'+ico(icon)+esc(t)+(sub?'<span class="sub">'+sub+'</span>':'')+'</h3>'+body+'</div>';}
-function bars(list,o){o=o||{};var mx=o.max||10;if(!list.length)return '<div class="empty small">Nessun dato</div>';
+function bars(list,o){o=o||{};var mx=o.max||10;if(!list.length)return '<div class="empty small">No data</div>';
  var top=list.reduce(function(m,x){return Math.max(m,x.count);},0)||1,tot=o.total||list.reduce(function(s,x){return s+x.count;},0)||1;
  return '<div class="bars">'+list.slice(0,mx).map(function(x){var c=x.color||o.color||'var(--accent)';
   return '<div class="bar"'+(x.go?' data-go="'+esc(x.go)+'"':'')+' title="'+esc(x.name)+'"><div class="t"><span>'+esc(x.name)+'</span><span><b>'+num(x.count)+'</b> <span class="muted">'+pct(x.count,tot)+'%</span></span></div><div class="tr"><div class="fl" style="width:'+(x.count*100/top).toFixed(1)+'%;background:'+c+'"></div></div></div>';}).join('')+
-  (list.length>mx?'<div class="more">+ altri '+(list.length-mx)+'</div>':'')+'</div>';}
+  (list.length>mx?'<div class="more">+ '+(list.length-mx)+' more</div>':'')+'</div>';}
 function donut(list,center,sub){var tot=list.reduce(function(s,x){return s+x.count;},0),r=54,C=2*Math.PI*r,off=0;
  var segs=tot?list.map(function(x){var len=x.count/tot*C,d=Math.max(len-(list.length>1?2:0),0.5);
   var g='<circle r="'+r+'" cx="70" cy="70" fill="none" stroke="'+x.color+'" stroke-width="18" stroke-dasharray="'+d.toFixed(2)+' '+(C-d).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"><title>'+esc(x.name)+': '+x.count+'</title></circle>';off+=len;return g;}).join(''):'';
  return '<svg width="150" height="150" viewBox="0 0 140 140"><circle r="'+r+'" cx="70" cy="70" fill="none" stroke="var(--bg2)" stroke-width="18"/><g transform="rotate(-90 70 70)">'+segs+'</g><text x="70" y="70" text-anchor="middle" class="dn-v">'+esc(center)+'</text><text x="70" y="89" text-anchor="middle" class="dn-l">'+esc(sub||'')+'</text></svg>';}
 function stack(list){var tot=list.reduce(function(s,x){return s+x.count;},0)||1;
  return '<div class="stack">'+list.map(function(x){return x.count?'<div style="width:'+(x.count*100/tot).toFixed(2)+'%;background:'+x.color+'" title="'+esc(x.name)+': '+x.count+'"></div>':'';}).join('')+'</div><div class="slegend">'+list.map(function(x){return '<span><i style="background:'+x.color+'"></i>'+esc(x.name)+' <b>'+num(x.count)+'</b></span>';}).join('')+'</div>';}
-function csvDownload(name,cols,rows){function q(v){v=v==null?'':String(v);return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
- var lines=[cols.map(function(c){return q(c.h);}).join(';')].concat(rows.map(function(r){return cols.map(function(c){return q(c.v(r));}).join(';');}));
+function csvDownload(name,cols,rows){function q(v){v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+ var lines=[cols.map(function(c){return q(c.h);}).join(',')].concat(rows.map(function(r){return cols.map(function(c){return q(c.v(r));}).join(',');}));
  var blob=new Blob([String.fromCharCode(0xFEFF)+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv';document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.parentNode.removeChild(a);},1000);}
 function makeTable(host,o){
  var cols=o.cols.map(function(c){var x={};for(var k in c)x[k]=c[k];if(!x.v)x.v=function(r){var v=r[x.k];return v==null?'':String(v);};return x;});
  var defPs=o.page||50,rows=o.rows,s={q:o.q||'',f:{},sk:o.sortIdx==null?-1:o.sortIdx,sd:o.sortDir||1,pg:0,ps:defPs};
- var t='<div class="tbl"><div class="tools"><div class="fin">'+ico('search')+'<input type="search" data-q placeholder="'+esc(o.ph||'Filtra la tabella...')+'" value="'+esc(s.q)+'"></div>';
- cols.forEach(function(c,i){if(!c.filter)return;t+='<select class="sel" data-f="'+i+'"><option value="">'+esc(c.h)+': tutti</option>'+uniqCount(rows.map(function(r){return c.v(r);})).map(function(e){return '<option value="'+esc(e[0])+'">'+esc(e[0]||'(vuoto)')+' ('+e[1]+')</option>';}).join('')+'</select>';});
- t+='<span class="count" data-c></span>'+(o.csv?'<button class="btn" data-csv title="Esporta le righe filtrate in CSV">'+ico('download')+'CSV</button>':'')+'</div>'+
+ var t='<div class="tbl"><div class="tools"><div class="fin">'+ico('search')+'<input type="search" data-q placeholder="'+esc(o.ph||'Filter the table...')+'" value="'+esc(s.q)+'"></div>';
+ cols.forEach(function(c,i){if(!c.filter)return;t+='<select class="sel" data-f="'+i+'"><option value="">'+esc(c.h)+': all</option>'+uniqCount(rows.map(function(r){return c.v(r);})).map(function(e){return '<option value="'+esc(e[0])+'">'+esc(e[0]||'(empty)')+' ('+e[1]+')</option>';}).join('')+'</select>';});
+ t+='<span class="count" data-c></span>'+(o.csv?'<button class="btn" data-csv title="Export the filtered rows to CSV">'+ico('download')+'CSV</button>':'')+'</div>'+
   '<div class="scroll"><table><thead><tr>'+cols.map(function(c,i){return '<th class="s" data-s="'+i+'">'+esc(c.h)+'<span class="ar"></span></th>';}).join('')+'</tr></thead><tbody></tbody></table></div><div class="pager" data-p></div></div>';
  host.innerHTML=t;
  var tb=host.querySelector('tbody'),cnt=host.querySelector('[data-c]'),pg=host.querySelector('[data-p]');
@@ -262,10 +263,10 @@ function makeTable(host,o){
   if(s.sk>=0){var g=cols[s.sk].sv||cols[s.sk].v;L=L.slice().sort(function(a,b){return cmp(g(a),g(b))*s.sd;});}return L;}
  function draw(){var L=data(),ps=s.ps>0?s.ps:(L.length||1),pages=Math.max(1,Math.ceil(L.length/ps));if(s.pg>=pages)s.pg=pages-1;if(s.pg<0)s.pg=0;
   var from=s.pg*ps,V=L.slice(from,from+ps);
-  tb.innerHTML=V.length?V.map(function(r){return '<tr>'+cols.map(function(c){return '<td'+(c.cls?' class="'+c.cls+'"':'')+'>'+(c.f?c.f(r,s.q):hl(c.v(r),s.q))+'</td>';}).join('')+'</tr>';}).join(''):'<tr><td colspan="'+cols.length+'">'+emptyState('Nessun risultato per i filtri impostati')+'</td></tr>';
-  cnt.textContent=(L.length===rows.length?num(rows.length):num(L.length)+' di '+num(rows.length))+' elementi';
+  tb.innerHTML=V.length?V.map(function(r){return '<tr>'+cols.map(function(c){return '<td'+(c.cls?' class="'+c.cls+'"':'')+'>'+(c.f?c.f(r,s.q):hl(c.v(r),s.q))+'</td>';}).join('')+'</tr>';}).join(''):'<tr><td colspan="'+cols.length+'">'+emptyState('No results for the current filters')+'</td></tr>';
+  cnt.textContent=(L.length===rows.length?num(rows.length):num(L.length)+' of '+num(rows.length))+' items';
   var showPager=L.length>defPs||s.ps!==defPs;
-  pg.innerHTML=showPager?'<button class="btn" data-pg="-1"'+(s.pg<=0?' disabled':'')+'>&lsaquo; Precedente</button><span>'+num(L.length?from+1:0)+'&ndash;'+num(Math.min(from+ps,L.length))+' di '+num(L.length)+'</span><button class="btn" data-pg="1"'+(s.pg>=pages-1?' disabled':'')+'>Successiva &rsaquo;</button><span style="margin-left:auto">Righe per pagina</span><select class="sel" data-ps>'+[25,50,100,250,0].map(function(n){return '<option value="'+n+'"'+(n===s.ps?' selected':'')+'>'+(n||'Tutte')+'</option>';}).join('')+'</select>':'';
+  pg.innerHTML=showPager?'<button class="btn" data-pg="-1"'+(s.pg<=0?' disabled':'')+'>&lsaquo; Previous</button><span>'+num(L.length?from+1:0)+'&ndash;'+num(Math.min(from+ps,L.length))+' of '+num(L.length)+'</span><button class="btn" data-pg="1"'+(s.pg>=pages-1?' disabled':'')+'>Next &rsaquo;</button><span style="margin-left:auto">Rows per page</span><select class="sel" data-ps>'+[25,50,100,250,0].map(function(n){return '<option value="'+n+'"'+(n===s.ps?' selected':'')+'>'+(n||'All')+'</option>';}).join('')+'</select>':'';
   pg.style.display=showPager?'':'none';
   each(host.querySelectorAll('th[data-s]'),function(th,i){th.className='s'+(i===s.sk?(s.sd===1?' asc':' desc'):'');var a=th.querySelector('.ar');if(a)a.innerHTML=i===s.sk?(s.sd===1?'&#9650;':'&#9660;'):'&#8645;';});}
  host.querySelector('[data-q]').addEventListener('input',debounce(function(e){s.q=e.target.value.trim();s.pg=0;draw();},180));
@@ -290,49 +291,49 @@ function initChrome(){
 (function(){
 var D=JSON.parse(document.getElementById('diff-data').textContent);
 var items=arr(D.items),m=D.meta||{},b=m.baseline||{},c=m.current||{},main=document.getElementById('main');
-var TY={'Aggiunto':['ok','plus','#10b981'],'Rimosso':['bad','minus','#ef4444'],'Modificato':['warn','edit','#f59e0b']};
+var TY={'Added':['ok','plus','#10b981'],'Removed':['bad','minus','#ef4444'],'Modified':['warn','edit','#f59e0b']};
 var F={q:'',types:[],area:'',obj:'',group:'area'};
 var areas=countBy(items,function(i){return i.Area;});
 function typeTag(t){var x=TY[t]||['',''];return '<span class="tag '+x[0]+'">'+ico(x[1],12)+esc(t)+'</span>';}
-function setHtml(s,q){var mm=/^\[(Assegnazione|Proprieta)\]\s*(.*)$/.exec(s||'');if(mm)return '<span class="tag info">'+(mm[1]==='Proprieta'?'Propriet&agrave;':'Assegnazione')+'</span> '+hl(mm[2],q);
+function setHtml(s,q){var mm=/^\[(Assignment|Property)\]\s*(.*)$/.exec(s||'');if(mm)return '<span class="tag info">'+(mm[1]==='Property'?'Property':'Assignment')+'</span> '+hl(mm[2],q);
  var parts=String(s||'').split(' > ');return parts.slice(0,-1).map(function(x){return '<span class="crumb">'+hl(x,q)+'</span><span class="sep">&rsaquo;</span>';}).join('')+'<b>'+hl(parts[parts.length-1],q)+'</b>';}
 function dv(v,cls,q){if(v==null||v==='')return '<span class="dv none">&mdash;</span>';var s=String(v);return '<span class="dv '+cls+(s.length>80?' long':'')+'">'+hl(s,q)+'</span>';}
-function srcCard(t,x){return '<div class="panel"><h5>'+t+'</h5><div class="big">'+esc(x.source||'')+'</div><div class="muted" style="margin-top:6px">Tenant <b>'+esc(x.tenantId||'')+'</b><br>'+esc(fd(x.generatedAt))+' &middot; '+num(x.policies)+' policy</div></div>';}
-var h=pageHead('Differenze rilevate',items.length?num(items.length)+' differenze tra baseline e configurazione confrontata':'Le configurazioni coincidono','diff','#7c3aed','#2563eb','<button class="btn" id="bcsv">'+ico('download')+'Esporta CSV</button>');
-h+='<div class="cmp">'+srcCard('Baseline',b)+'<div class="arrow">'+ico('arrow',28)+'</div>'+srcCard('Confronto',c)+'</div>';
-if(b.tenantId&&c.tenantId&&b.tenantId!==c.tenantId)h+='<div class="callout warn">'+ico('alert',18)+'<div><b>Tenant diversi.</b> I due export appartengono a tenant differenti: il confronto evidenzia le differenze di configurazione tra i due ambienti.</div></div>';
-if(!items.length){main.innerHTML=h+'<div class="panel">'+emptyState('Nessuna differenza: le configurazioni Endpoint Protection coincidono.','tick')+'</div><footer>Report generato il '+esc(fd(m.generatedAt))+' con <b>MDE-EPConfigExplorer</b></footer>';initChrome();return;}
+function srcCard(t,x){return '<div class="panel"><h5>'+t+'</h5><div class="big">'+esc(x.source||'')+'</div><div class="muted" style="margin-top:6px">Tenant <b>'+esc(x.tenantId||'')+'</b><br>'+esc(fd(x.generatedAt))+' &middot; '+pl(num(x.policies),'policy','policies')+'</div></div>';}
+var h=pageHead('Detected differences',items.length?pl(num(items.length),'difference','differences')+' between the baseline and the compared configuration':'The configurations match','diff','#7c3aed','#2563eb','<button class="btn" id="bcsv">'+ico('download')+'Export CSV</button>');
+h+='<div class="cmp">'+srcCard('Baseline',b)+'<div class="arrow">'+ico('arrow',28)+'</div>'+srcCard('Compared',c)+'</div>';
+if(b.tenantId&&c.tenantId&&b.tenantId!==c.tenantId)h+='<div class="callout warn">'+ico('alert',18)+'<div><b>Different tenants.</b> The two exports belong to different tenants: the comparison highlights the configuration differences between the two environments.</div></div>';
+if(!items.length){main.innerHTML=h+'<div class="panel">'+emptyState('No differences: the Endpoint Protection configurations match.','tick')+'</div><footer>Report generated on '+esc(fd(m.generatedAt))+' with <b>MDE-EPConfigExplorer</b></footer>';initChrome();return;}
 function cnt(t){return items.filter(function(i){return i.Change===t;}).length;}
-h+='<div class="kpis">'+kpi('diff','#7c3aed','#a855f7',num(items.length),'Differenze totali',' data-k=""')+kpi('plus','#059669','#10b981',num(cnt('Aggiunto')),'Aggiunti',' data-k="Aggiunto"')+kpi('minus','#dc2626','#f87171',num(cnt('Rimosso')),'Rimossi',' data-k="Rimosso"')+kpi('edit','#d97706','#fbbf24',num(cnt('Modificato')),'Modificati',' data-k="Modificato"')+'</div>';
-h+='<div class="grid">'+panel('Differenze per area','layers','<div class="bars">'+areas.map(function(a){var L=items.filter(function(i){return i.Area===a.name;});
+h+='<div class="kpis">'+kpi('diff','#7c3aed','#a855f7',num(items.length),'Total differences',' data-k=""')+kpi('plus','#059669','#10b981',num(cnt('Added')),'Added',' data-k="Added"')+kpi('minus','#dc2626','#f87171',num(cnt('Removed')),'Removed',' data-k="Removed"')+kpi('edit','#d97706','#fbbf24',num(cnt('Modified')),'Modified',' data-k="Modified"')+'</div>';
+h+='<div class="grid">'+panel('Differences by area','layers','<div class="bars">'+areas.map(function(a){var L=items.filter(function(i){return i.Area===a.name;});
  return '<div class="bar" data-area="'+esc(a.name)+'" style="cursor:pointer"><div class="t"><span>'+esc(a.name)+'</span><span><b>'+a.count+'</b></span></div>'+stackBar(L)+'</div>';}).join('')+'</div>')+
- panel('Oggetti con più differenze','list',bars(countBy(items,function(i){return i.Object;}).map(function(x){return {name:x.name,count:x.count,color:'linear-gradient(90deg,#7c3aed,#a78bfa)'};}),{max:8}))+'</div>';
-function stackBar(L){var t=L.length||1;return '<div class="tr" style="display:flex">'+['Aggiunto','Rimosso','Modificato'].map(function(k){var n=L.filter(function(i){return i.Change===k;}).length;return n?'<div style="width:'+(n*100/t)+'%;background:'+TY[k][2]+'" title="'+k+': '+n+'"></div>':'';}).join('')+'</div>';}
-h+='<div class="fbar"><div class="fin">'+ico('search')+'<input type="search" id="fq" placeholder="Filtra le differenze..."></div>'+
- '<select class="sel" id="farea"><option value="">Tutte le aree</option>'+areas.map(function(a){return '<option value="'+esc(a.name)+'">'+esc(a.name)+' ('+a.count+')</option>';}).join('')+'</select>'+
- '<select class="sel" id="fobj"><option value="">Tutti gli oggetti</option>'+countBy(items,function(i){return i.Object;}).sort(function(x,y){return cmp(x.name,y.name);}).map(function(a){return '<option value="'+esc(a.name)+'">'+esc(a.name)+' ('+a.count+')</option>';}).join('')+'</select>'+
- '<div class="seg" id="fgrp"><button data-g="area">Per area</button><button data-g="obj">Per oggetto</button><button data-g="none">Elenco</button></div>'+
- '<span class="count" id="fcount"></span><div class="chips" id="fchips">'+['Aggiunto','Rimosso','Modificato'].map(function(k){return '<button class="chip" data-t="'+k+'"><span class="sw" style="background:'+TY[k][2]+'"></span>'+k+'<span class="c">'+cnt(k)+'</span></button>';}).join('')+'</div></div><div id="dlist"></div>';
-h+='<footer>Report generato il '+esc(fd(m.generatedAt))+' con <b>MDE-EPConfigExplorer</b></footer>';
+ panel('Objects with the most differences','list',bars(countBy(items,function(i){return i.Object;}).map(function(x){return {name:x.name,count:x.count,color:'linear-gradient(90deg,#7c3aed,#a78bfa)'};}),{max:8}))+'</div>';
+function stackBar(L){var t=L.length||1;return '<div class="tr" style="display:flex">'+['Added','Removed','Modified'].map(function(k){var n=L.filter(function(i){return i.Change===k;}).length;return n?'<div style="width:'+(n*100/t)+'%;background:'+TY[k][2]+'" title="'+k+': '+n+'"></div>':'';}).join('')+'</div>';}
+h+='<div class="fbar"><div class="fin">'+ico('search')+'<input type="search" id="fq" placeholder="Filter the differences..."></div>'+
+ '<select class="sel" id="farea"><option value="">All areas</option>'+areas.map(function(a){return '<option value="'+esc(a.name)+'">'+esc(a.name)+' ('+a.count+')</option>';}).join('')+'</select>'+
+ '<select class="sel" id="fobj"><option value="">All objects</option>'+countBy(items,function(i){return i.Object;}).sort(function(x,y){return cmp(x.name,y.name);}).map(function(a){return '<option value="'+esc(a.name)+'">'+esc(a.name)+' ('+a.count+')</option>';}).join('')+'</select>'+
+ '<div class="seg" id="fgrp"><button data-g="area">By area</button><button data-g="obj">By object</button><button data-g="none">List</button></div>'+
+ '<span class="count" id="fcount"></span><div class="chips" id="fchips">'+['Added','Removed','Modified'].map(function(k){return '<button class="chip" data-t="'+k+'"><span class="sw" style="background:'+TY[k][2]+'"></span>'+k+'<span class="c">'+cnt(k)+'</span></button>';}).join('')+'</div></div><div id="dlist"></div>';
+h+='<footer>Report generated on '+esc(fd(m.generatedAt))+' with <b>MDE-EPConfigExplorer</b></footer>';
 main.innerHTML=h;
 function filtered(){var q=F.q.trim().toLowerCase();return items.filter(function(i){if(F.types.length&&F.types.indexOf(i.Change)<0)return false;if(F.area&&i.Area!==F.area)return false;if(F.obj&&i.Object!==F.obj)return false;
  return !q||[i.Area,i.Object,i.Setting,i.Baseline,i.Current,i.Change].join(' ').toLowerCase().indexOf(q)>=0;});}
 function rowHtml(i,q,showObj){return '<tr><td>'+typeTag(i.Change)+'</td>'+(showObj?'<td><b>'+hl(i.Object,q)+'</b><div class="psub">'+esc(i.Area)+'</div></td>':'')+'<td class="path">'+setHtml(i.Setting,q)+'</td><td>'+dv(i.Baseline,'old',q)+'</td><td>'+dv(i.Current,'new',q)+'</td></tr>';}
-function tableHtml(L,q,showObj){return '<table><thead><tr><th>Modifica</th>'+(showObj?'<th>Oggetto</th>':'')+'<th>Impostazione</th><th>Baseline</th><th>Attuale</th></tr></thead><tbody>'+L.map(function(i){return rowHtml(i,q,showObj);}).join('')+'</tbody></table>';}
+function tableHtml(L,q,showObj){return '<table><thead><tr><th>Change</th>'+(showObj?'<th>Object</th>':'')+'<th>Setting</th><th>Baseline</th><th>Current</th></tr></thead><tbody>'+L.map(function(i){return rowHtml(i,q,showObj);}).join('')+'</tbody></table>';}
 function draw(){var L=filtered(),q=F.q.trim();
  each(document.querySelectorAll('#fchips .chip'),function(ch){ch.classList.toggle('on',F.types.indexOf(ch.getAttribute('data-t'))>=0);});
  each(document.querySelectorAll('.kpi[data-k]'),function(k){var t=k.getAttribute('data-k');k.classList.toggle('kon',t?(F.types.length===1&&F.types[0]===t):!F.types.length);});
  each(document.querySelectorAll('#fgrp button'),function(x){x.classList.toggle('on',x.getAttribute('data-g')===F.group);});
  document.getElementById('farea').value=F.area;document.getElementById('fobj').value=F.obj;
- document.getElementById('fcount').textContent=L.length+' di '+items.length+' differenze';
+ document.getElementById('fcount').textContent=L.length+' of '+pl(items.length,'difference','differences')+'';
  var out=document.getElementById('dlist');
- if(!L.length){out.innerHTML='<div class="panel">'+emptyState('Nessuna differenza corrisponde ai filtri','filter')+'</div>';return;}
+ if(!L.length){out.innerHTML='<div class="panel">'+emptyState('No difference matches the filters','filter')+'</div>';return;}
  if(F.group==='none'){out.innerHTML='<div class="tbl"><div class="scroll">'+tableHtml(L,q,true)+'</div></div>';return;}
  var key=F.group==='area'?function(i){return i.Area;}:function(i){return i.Object+'||'+i.Area;},G={},order=[];
  L.forEach(function(i){var k=key(i);if(!G[k]){G[k]=[];order.push(k);}G[k].push(i);});order.sort(cmp);
  out.innerHTML=order.map(function(k){var R=G[k],n={};R.forEach(function(i){n[i.Change]=(n[i.Change]||0)+1;});var title=F.group==='area'?k:k.split('||')[0],sub=F.group==='area'?'':k.split('||')[1];
   return '<details class="pcard" open style="--c:#7c3aed"><summary><span class="chev">'+ico('chev')+'</span><span class="pic" style="background:'+rgba('#7c3aed',.13)+';color:#7c3aed">'+ico(F.group==='area'?'layers':'shield',18)+'</span><div class="pt"><div class="ttl">'+hl(title,q)+'</div>'+(sub?'<div class="psub">'+esc(sub)+'</div>':'')+'</div><div class="meta">'+
-   ['Aggiunto','Rimosso','Modificato'].map(function(t){return n[t]?'<span class="tag '+TY[t][0]+'">'+ico(TY[t][1],12)+n[t]+'</span>':'';}).join('')+'</div></summary><div class="pbody"><div class="sect" style="margin-top:16px;overflow:auto">'+tableHtml(R,q,F.group==='area')+'</div></div></details>';}).join('');}
+   ['Added','Removed','Modified'].map(function(t){return n[t]?'<span class="tag '+TY[t][0]+'">'+ico(TY[t][1],12)+n[t]+'</span>':'';}).join('')+'</div></summary><div class="pbody"><div class="sect" style="margin-top:16px;overflow:auto">'+tableHtml(R,q,F.group==='area')+'</div></div></details>';}).join('');}
 document.getElementById('fq').addEventListener('input',debounce(function(e){F.q=e.target.value;document.getElementById('gq').value=F.q;draw();},200));
 document.getElementById('gq').addEventListener('input',debounce(function(e){F.q=e.target.value;document.getElementById('fq').value=F.q;draw();},200));
 document.getElementById('farea').addEventListener('change',function(e){F.area=e.target.value;draw();});
@@ -341,7 +342,7 @@ document.getElementById('fgrp').addEventListener('click',function(e){var x=e.tar
 document.getElementById('fchips').addEventListener('click',function(e){var ch=e.target.closest('.chip');if(!ch)return;var t=ch.getAttribute('data-t'),i=F.types.indexOf(t);if(i>=0)F.types.splice(i,1);else F.types.push(t);draw();});
 main.addEventListener('click',function(e){var k=e.target.closest('.kpi[data-k]');if(k){var t=k.getAttribute('data-k');F.types=t?[t]:[];draw();return;}
  var a=e.target.closest('[data-area]');if(a){F.area=F.area===a.getAttribute('data-area')?'':a.getAttribute('data-area');draw();document.getElementById('dlist').scrollIntoView({behavior:'smooth'});}});
-document.getElementById('bcsv').addEventListener('click',function(){csvDownload('differenze-endpoint-protection',[{h:'Modifica',v:function(i){return i.Change;}},{h:'Area',v:function(i){return i.Area;}},{h:'Oggetto',v:function(i){return i.Object;}},{h:'Impostazione',v:function(i){return i.Setting;}},{h:'Baseline',v:function(i){return i.Baseline;}},{h:'Attuale',v:function(i){return i.Current;}}],filtered());});
+document.getElementById('bcsv').addEventListener('click',function(){csvDownload('endpoint-protection-differences',[{h:'Change',v:function(i){return i.Change;}},{h:'Area',v:function(i){return i.Area;}},{h:'Object',v:function(i){return i.Object;}},{h:'Setting',v:function(i){return i.Setting;}},{h:'Baseline',v:function(i){return i.Baseline;}},{h:'Current',v:function(i){return i.Current;}}],filtered());});
 document.addEventListener('keydown',function(e){var t=document.activeElement&&document.activeElement.tagName;if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(t||'')){e.preventDefault();document.getElementById('gq').focus();}});
 initChrome();draw();
 })();
