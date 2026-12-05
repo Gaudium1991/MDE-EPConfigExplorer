@@ -27,6 +27,7 @@ The same report can be imported back as a **baseline** and compared with the cur
 - [Known limitations](#known-limitations)
 - [Customization](#customization)
 - [Troubleshooting](#troubleshooting)
+- [Changelog](#changelog)
 - [License](#license)
 
 ---
@@ -129,16 +130,16 @@ The interface has three tabs and a shared activity log.
    - Defender for Endpoint: device groups, tags, AV and sensor status
    - Full device list (in very large tenants it makes the file bigger)
    - Custom indicators (IoC)
-3. Choose the output folder (default `Documents\MDE-EP-Exports`).
+3. Choose the output folder (default `Documents\MDE-EP-Exports`) with **Browse...**, by double-clicking the field or by dragging a folder onto it from Explorer.
 4. Click **Test connection and permissions** (optional), then **Generate HTML export**.
 
 ### 2. Compare configurations
 
-1. Select the **baseline** export.
+1. Select the **baseline** export with **Browse...**, by double-clicking the field or by dragging the file onto it from Explorer.
 2. Choose what to compare it with:
    - **Current tenant configuration**: uses the credentials of the Export tab and collects the same content as the baseline. Optionally, it also saves the current export.
-   - **Another HTML export**: compares two files, no credentials needed.
-3. Click **Run comparison**. The differences appear in a color-coded table (green = added, red = removed, yellow = modified) that can be filtered by text and by change type. Double-click a row to see the full details.
+   - **Another HTML export**: compares two files, no credentials needed. The file is selected in the same way as the baseline.
+3. Click **Run comparison**. The differences appear in a color-coded table (green = added, red = removed, yellow = modified) that can be filtered by text and by change type, with the **BEFORE (baseline)** and **AFTER (current)** values. Select a row to see both values in full in the panel below the table (list values one item per line); double-click it for a summary window.
 4. Click **Export differences to HTML** to save the report.
 
 ### 3. API permissions
@@ -161,7 +162,14 @@ The command-line mode is useful for automation and scheduled drift detection.
 
 # Compare two exports (no credentials needed)
 .\MDE-EPConfigExplorer.ps1 -Compare -Baseline .\old.html -Other .\new.html -Open
+
+# Choose the files and the output folder in Windows selection windows instead of typing the paths
+.\MDE-EPConfigExplorer.ps1 -Compare -Browse -Open
 ```
+
+When `-Baseline` is omitted, a file selection window opens; you are then asked whether to compare with a second export (file selection) or with the current tenant. `-Browse` also opens a folder selection window for `-OutputFolder` when it is not given. For scheduled runs pass the paths as parameters, so that no window is shown.
+
+Each difference is printed in its own block with the value **before** and **after**; for list values (exclusions, rules...) the removed (`-`) and added (`+`) items are also listed.
 
 ### Parameters
 
@@ -174,8 +182,9 @@ The command-line mode is useful for automation and scheduled drift detection.
 | `-AppId` | Application (client) ID |
 | `-ClientSecret` | Client secret. **Not recommended**, because it stays in the shell history: see below |
 | `-OutputFolder` | Report folder (default `Documents\MDE-EP-Exports`) |
-| `-Baseline` | Reference HTML export |
+| `-Baseline` | Reference HTML export. If omitted, a file selection window opens |
 | `-Other` | Second HTML export to compare |
+| `-Browse` | Opens selection windows for the files and the output folder not given as parameters |
 | `-NoLegacy` | Excludes the legacy profiles |
 | `-NoMachines` | Excludes the MDE device inventory |
 | `-NoMachineList` | Keeps the MDE summaries but not the list of individual devices |
@@ -271,7 +280,7 @@ Other features:
 - clickable counters by change type and charts by area and by object;
 - filters by text, change type (multi-select), area and object;
 - grouping **by area**, **by object** or as a plain **list**;
-- **baseline values in red** and **current values in green**, side by side;
+- a **Value: before → after** column for every difference: baseline value in red, current value in green; in list values the removed items are struck through and the added ones underlined;
 - CSV export of the filtered differences.
 
 The file also embeds the structured data of the collection, as JSON in a `<script type="application/json">` block. This block is what allows the report to be imported back as a baseline.
@@ -282,7 +291,7 @@ The file also embeds the structured data of the collection, as JSON in a `<scrip
 |---|---|---|
 | Policies | category + name | Added or removed policies; changes to template, platform, management channel, description |
 | Settings | setting path within the policy | Added or removed settings, or settings with a modified value |
-| Assignments | type + target + filter | Added or removed assignments (for example a new excluded group, or a changed filter) |
+| Assignments | target (group, All devices, All users) | Added or removed assignments; a change of mode (included/excluded) or of assignment filter is shown as modified, with the value before and after |
 | MDE device groups | name | Device groups that appeared or disappeared |
 | MDE tags | name | Tags that appeared or disappeared |
 | Indicators (IoC) | type + value | Added or removed indicators; changes to action, severity, title, alert, expiration, device groups |
@@ -352,6 +361,24 @@ TemplateFamilies = @{
 | `HTTP 429` in the log | API throttling: the script waits and retries automatically |
 | The script does not start | Run `Unblock-File` on the downloaded file and start it with `-ExecutionPolicy Bypass` |
 | "The file is not an export generated by MDE-EPConfigExplorer" | The file was not generated by this tool or was modified. Use the original file produced by the export |
+
+## Changelog
+
+### 2.1.0
+- Comparison: every difference shows the value **before** and **after**: a dedicated column in the differences report, BEFORE/AFTER columns and a detail panel in the graphical interface, one block per difference in the console output.
+- List values (exclusions, rules, indicators...): the removed and added items are highlighted.
+- Assignments are matched by target, so a change from included to excluded or of the assignment filter is reported as **modified** with both values.
+- Graphical interface: fixed the layout of the tabs, whose right side (Browse buttons, value columns) could fall outside the window; path fields accept double-click and drag and drop from Explorer; smaller activity log.
+- Command line: file and folder selection windows (`-Browse`, or `-Compare` without `-Baseline`).
+
+### 2.0.0
+- English interface and reports; exports created by 1.x can still be used as a baseline.
+
+### 1.1.0
+- New look for the HTML reports and the interface.
+
+### 1.0.0
+- First version.
 
 ## License
 

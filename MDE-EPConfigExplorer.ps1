@@ -44,9 +44,13 @@
 .PARAMETER OutputFolder
     Destination folder for the reports (default: Documents\MDE-EP-Exports).
 .PARAMETER Baseline
-    Reference HTML export for the comparison.
+    Reference HTML export for the comparison. If omitted, a file selection window is shown.
 .PARAMETER Other
-    Second HTML export to compare. If omitted, the comparison runs against the current tenant.
+    Second HTML export to compare. If omitted, the comparison runs against the current tenant
+    (with -Browse, or when -Baseline is also omitted, you are asked which one to use).
+.PARAMETER Browse
+    Shows selection windows instead of requiring typed paths: file pickers for -Baseline and
+    -Other and a folder picker for -OutputFolder, for each of them not given on the command line.
 .PARAMETER Open
     Opens the generated report in the default browser.
 
@@ -60,6 +64,7 @@
     .\MDE-EPConfigExplorer.ps1 -Export -TenantId <tenant> -AppId <app> -Open
     .\MDE-EPConfigExplorer.ps1 -Compare -Baseline .\export.html -TenantId <tenant> -AppId <app>
     .\MDE-EPConfigExplorer.ps1 -Compare -Baseline .\old.html -Other .\new.html
+    .\MDE-EPConfigExplorer.ps1 -Compare -Browse          # choose files and folder in Windows dialogs
 
 .NOTES
     Requirements: Windows, Windows PowerShell 5.1 or PowerShell 7.x.
@@ -74,8 +79,9 @@ param(
     [string]$AppId,
     [string]$ClientSecret,
     [string]$OutputFolder,
-    [Parameter(ParameterSetName = 'Compare', Mandatory = $true)][string]$Baseline,
+    [Parameter(ParameterSetName = 'Compare')][string]$Baseline,
     [Parameter(ParameterSetName = 'Compare')][string]$Other,
+    [switch]$Browse,
     [switch]$NoLegacy,
     [switch]$NoMachines,
     [switch]$NoMachineList,
@@ -109,7 +115,7 @@ if (-not $script:CliMode -and [System.Threading.Thread]::CurrentThread.Apartment
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
 
 $script:ToolName    = 'MDE-EPConfigExplorer'
-$script:ToolVersion = '2.0.0'
+$script:ToolVersion = '2.1.0'
 
 $script:Config = @{
     GraphBase  = 'https://graph.microsoft.com/beta'
@@ -964,6 +970,13 @@ function Format-AssignmentText {
     return $s
 }
 
+function Format-AssignmentMode {
+    param($A)
+    $s = if ($A.intent -eq 'Exclude') { 'Excluded' } else { 'Included' }
+    if ($A.filter) { $s += (' [filter {0}: {1}]' -f $A.filterMode, $A.filter) }
+    return $s
+}
+
 function Get-PolicySummary {
     param($P)
     $a = @($P.assignments | Where-Object { $_ } | ForEach-Object { Format-AssignmentText $_ })
@@ -987,8 +1000,10 @@ function Compare-Snapshot {
         if ($c -and -not $b) { $diff.Add((New-DiffItem 'Added' $area $obj '(entire policy)' '' (Get-PolicySummary $c))); continue }
 
         Compare-ValueMap (& $props $b) (& $props $c) $area $obj '[Property] ' $diff
-        $ba = ConvertTo-ValueMap $b.assignments { param($a) Format-AssignmentText $a } { param($a) 'assigned' }
-        $ca = ConvertTo-ValueMap $c.assignments { param($a) Format-AssignmentText $a } { param($a) 'assigned' }
+        # Assignments are keyed by target, so a change of mode (included/excluded) or filter is reported
+        # as "Modified" with the value before and after, instead of a removed + added pair
+        $ba = ConvertTo-ValueMap $b.assignments { param($a) [string]$a.target } { param($a) Format-AssignmentMode $a }
+        $ca = ConvertTo-ValueMap $c.assignments { param($a) [string]$a.target } { param($a) Format-AssignmentMode $a }
         Compare-ValueMap $ba $ca $area $obj '[Assignment] ' $diff
         $bs = ConvertTo-ValueMap $b.settings { param($s) $s.path } { param($s) $s.value }
         $cs = ConvertTo-ValueMap $c.settings { param($s) $s.path } { param($s) $s.value }
@@ -1187,10 +1202,16 @@ mark{background:rgba(250,204,21,.5);color:inherit;border-radius:3px;padding:0 1p
 .cmp .panel{padding:16px 18px}.cmp .arrow{display:grid;place-items:center;color:var(--muted)}
 .cmp h5{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .cmp .big{font-size:16px;font-weight:650;word-break:break-all}
-.dv{display:block;padding:4px 9px;border-radius:7px;font-family:var(--mono);font-size:12px;word-break:break-word;white-space:pre-wrap}
-.dv.old{background:var(--bad-soft);color:var(--bad)}.dv.new{background:var(--ok-soft);color:var(--ok)}
-.dv.none{color:var(--muted);font-style:italic;padding-left:0}
-.dv.long{font-family:var(--mono);font-size:11.5px;max-height:200px;overflow:auto}
+.dv{display:block;padding:6px 10px;border-radius:7px;font-family:var(--mono);font-size:13px;font-weight:600;word-break:break-word;white-space:pre-wrap;border:1px solid transparent}
+.dv.old{background:var(--bad-soft);color:var(--bad);border-color:rgba(239,68,68,.35)}.dv.new{background:var(--ok-soft);color:var(--ok);border-color:rgba(16,185,129,.35)}
+.dv.none{color:var(--muted);font-style:italic;font-weight:400;border:1px dashed var(--line,#cbd5e1);background:transparent}
+.dv.long{font-size:12px;max-height:220px;overflow:auto}
+.dv .chg{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:800}
+.dv.old .chg{text-decoration-line:line-through}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:start;gap:6px;min-width:300px}
+.ba .bl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 3px 2px}
+.ba .ar{display:flex;justify-content:center;padding-top:25px;color:var(--muted)}
+th.bah{width:42%}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:34px 0 6px}
 @media(max-width:980px){.side{display:none}.content{padding:18px}.brand small,.pill{display:none}.pgrid{grid-template-columns:1fr}.cmp{grid-template-columns:1fr}.cmp .arrow{transform:rotate(90deg)}}
 @media print{.top{position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact}.side,.fbar,.search,.iconbtn,.ph .act,.tbl .tools,.pager,.nmbar{display:none!important}
@@ -1596,7 +1617,13 @@ var areas=countBy(items,function(i){return i.Area;});
 function typeTag(t){var x=TY[t]||['',''];return '<span class="tag '+x[0]+'">'+ico(x[1],12)+esc(t)+'</span>';}
 function setHtml(s,q){var mm=/^\[(Assignment|Property)\]\s*(.*)$/.exec(s||'');if(mm)return '<span class="tag info">'+(mm[1]==='Property'?'Property':'Assignment')+'</span> '+hl(mm[2],q);
  var parts=String(s||'').split(' > ');return parts.slice(0,-1).map(function(x){return '<span class="crumb">'+hl(x,q)+'</span><span class="sep">&rsaquo;</span>';}).join('')+'<b>'+hl(parts[parts.length-1],q)+'</b>';}
-function dv(v,cls,q){if(v==null||v==='')return '<span class="dv none">&mdash;</span>';var s=String(v);return '<span class="dv '+cls+(s.length>80?' long':'')+'">'+hl(s,q)+'</span>';}
+function dv(v,cls,q,other){if(v==null||v==='')return '<span class="dv none">not present</span>';var s=String(v),body;
+ /* list values ("a; b; c"): mark the items that are not in the other side */
+ if(other!=null&&other!==''&&/;\s/.test(s+' '+other)){var o=String(other).split(/;\s*/);body=s.split(/;\s*/).map(function(x){return o.indexOf(x)<0?'<span class="chg">'+hl(x,q)+'</span>':hl(x,q);}).join('; ');}
+ else body=hl(s,q);
+ return '<span class="dv '+cls+(s.length>80?' long':'')+'">'+body+'</span>';}
+function baHtml(i,q){var m=i.Change==='Modified';
+ return '<div class="ba"><div><div class="bl">Before (baseline)</div>'+dv(i.Baseline,'old',q,m?i.Current:null)+'</div><div class="ar">'+ico('arrow',18)+'</div><div><div class="bl">After (current)</div>'+dv(i.Current,'new',q,m?i.Baseline:null)+'</div></div>';}
 function srcCard(t,x){return '<div class="panel"><h5>'+t+'</h5><div class="big">'+esc(x.source||'')+'</div><div class="muted" style="margin-top:6px">Tenant <b>'+esc(x.tenantId||'')+'</b><br>'+esc(fd(x.generatedAt))+' &middot; '+pl(num(x.policies),'policy','policies')+'</div></div>';}
 var h=pageHead('Detected differences',items.length?pl(num(items.length),'difference','differences')+' between the baseline and the compared configuration':'The configurations match','diff','#7c3aed','#2563eb','<button class="btn" id="bcsv">'+ico('download')+'Export CSV</button>');
 h+='<div class="cmp">'+srcCard('Baseline',b)+'<div class="arrow">'+ico('arrow',28)+'</div>'+srcCard('Compared',c)+'</div>';
@@ -1617,8 +1644,8 @@ h+='<footer>Report generated on '+esc(fd(m.generatedAt))+' with <b>MDE-EPConfigE
 main.innerHTML=h;
 function filtered(){var q=F.q.trim().toLowerCase();return items.filter(function(i){if(F.types.length&&F.types.indexOf(i.Change)<0)return false;if(F.area&&i.Area!==F.area)return false;if(F.obj&&i.Object!==F.obj)return false;
  return !q||[i.Area,i.Object,i.Setting,i.Baseline,i.Current,i.Change].join(' ').toLowerCase().indexOf(q)>=0;});}
-function rowHtml(i,q,showObj){return '<tr><td>'+typeTag(i.Change)+'</td>'+(showObj?'<td><b>'+hl(i.Object,q)+'</b><div class="psub">'+esc(i.Area)+'</div></td>':'')+'<td class="path">'+setHtml(i.Setting,q)+'</td><td>'+dv(i.Baseline,'old',q)+'</td><td>'+dv(i.Current,'new',q)+'</td></tr>';}
-function tableHtml(L,q,showObj){return '<table><thead><tr><th>Change</th>'+(showObj?'<th>Object</th>':'')+'<th>Setting</th><th>Baseline</th><th>Current</th></tr></thead><tbody>'+L.map(function(i){return rowHtml(i,q,showObj);}).join('')+'</tbody></table>';}
+function rowHtml(i,q,showObj){return '<tr><td>'+typeTag(i.Change)+'</td>'+(showObj?'<td><b>'+hl(i.Object,q)+'</b><div class="psub">'+esc(i.Area)+'</div></td>':'')+'<td class="path">'+setHtml(i.Setting,q)+'</td><td>'+baHtml(i,q)+'</td></tr>';}
+function tableHtml(L,q,showObj){return '<table><thead><tr><th>Change</th>'+(showObj?'<th>Object</th>':'')+'<th>Setting</th><th class="bah">Value: before &rarr; after</th></tr></thead><tbody>'+L.map(function(i){return rowHtml(i,q,showObj);}).join('')+'</tbody></table>';}
 function draw(){var L=filtered(),q=F.q.trim();
  each(document.querySelectorAll('#fchips .chip'),function(ch){ch.classList.toggle('on',F.types.indexOf(ch.getAttribute('data-t'))>=0);});
  each(document.querySelectorAll('.kpi[data-k]'),function(k){var t=k.getAttribute('data-k');k.classList.toggle('kon',t?(F.types.length===1&&F.types[0]===t):!F.types.length);});
@@ -1641,7 +1668,7 @@ document.getElementById('fgrp').addEventListener('click',function(e){var x=e.tar
 document.getElementById('fchips').addEventListener('click',function(e){var ch=e.target.closest('.chip');if(!ch)return;var t=ch.getAttribute('data-t'),i=F.types.indexOf(t);if(i>=0)F.types.splice(i,1);else F.types.push(t);draw();});
 main.addEventListener('click',function(e){var k=e.target.closest('.kpi[data-k]');if(k){var t=k.getAttribute('data-k');F.types=t?[t]:[];draw();return;}
  var a=e.target.closest('[data-area]');if(a){F.area=F.area===a.getAttribute('data-area')?'':a.getAttribute('data-area');draw();document.getElementById('dlist').scrollIntoView({behavior:'smooth'});}});
-document.getElementById('bcsv').addEventListener('click',function(){csvDownload('endpoint-protection-differences',[{h:'Change',v:function(i){return i.Change;}},{h:'Area',v:function(i){return i.Area;}},{h:'Object',v:function(i){return i.Object;}},{h:'Setting',v:function(i){return i.Setting;}},{h:'Baseline',v:function(i){return i.Baseline;}},{h:'Current',v:function(i){return i.Current;}}],filtered());});
+document.getElementById('bcsv').addEventListener('click',function(){csvDownload('endpoint-protection-differences',[{h:'Change',v:function(i){return i.Change;}},{h:'Area',v:function(i){return i.Area;}},{h:'Object',v:function(i){return i.Object;}},{h:'Setting',v:function(i){return i.Setting;}},{h:'Before (baseline)',v:function(i){return i.Baseline;}},{h:'After (current)',v:function(i){return i.Current;}}],filtered());});
 document.addEventListener('keydown',function(e){var t=document.activeElement&&document.activeElement.tagName;if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(t||'')){e.preventDefault();document.getElementById('gq').focus();}});
 initChrome();draw();
 })();
@@ -1737,8 +1764,75 @@ function Initialize-CliCredentials {
     Set-ApiCredentials -TenantId $t.Trim() -AppId $a.Trim() -Secret $s
 }
 
+function Initialize-CliDialogs {
+    if (-not $script:OnWindows) { throw 'The selection windows require Windows: pass the paths as parameters (-Baseline, -Other, -OutputFolder).' }
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.Application]::EnableVisualStyles()
+    if (-not $script:DialogOwner) {
+        # Invisible topmost owner, so that the dialogs do not open behind the console window
+        $script:DialogOwner = New-Object System.Windows.Forms.Form
+        $script:DialogOwner.TopMost = $true
+        $script:DialogOwner.ShowInTaskbar = $false
+        $script:DialogOwner.StartPosition = 'CenterScreen'
+        $script:DialogOwner.Size = New-Object System.Drawing.Size(1, 1)
+        $script:DialogOwner.Opacity = 0
+        $script:DialogOwner.Show()
+    }
+}
+
+function Select-CliHtmlFile {
+    param([string]$Title, [string]$InitialFolder)
+    Initialize-CliDialogs
+    $dlg = New-Object System.Windows.Forms.OpenFileDialog
+    $dlg.Title = $Title
+    $dlg.Filter = 'HTML export (*.html;*.htm)|*.html;*.htm|All files (*.*)|*.*'
+    if ($InitialFolder -and (Test-Path -LiteralPath $InitialFolder)) { $dlg.InitialDirectory = $InitialFolder }
+    if ($dlg.ShowDialog($script:DialogOwner) -eq 'OK') { return $dlg.FileName }
+    throw 'File selection cancelled.'
+}
+
+function Select-CliFolder {
+    param([string]$Description, [string]$Initial)
+    Initialize-CliDialogs
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = $Description
+    $dlg.ShowNewFolderButton = $true
+    if ($Initial -and (Test-Path -LiteralPath $Initial)) { $dlg.SelectedPath = $Initial }
+    if ($dlg.ShowDialog($script:DialogOwner) -eq 'OK') { return $dlg.SelectedPath }
+    throw 'Folder selection cancelled.'
+}
+
+function Write-CliDiff {
+    # One block per difference, so that long setting names never push the values off screen
+    param($Diff)
+    $colors = @{ Added = 'Green'; Removed = 'Red'; Modified = 'Yellow' }
+    foreach ($d in @($Diff)) {
+        if (-not $d) { continue }
+        Write-Host ''
+        Write-Host ('[{0}] ' -f $d.Change) -ForegroundColor $colors[$d.Change] -NoNewline
+        Write-Host ('{0}  /  {1}' -f $d.Area, $d.Object)
+        Write-Host ('    Setting : {0}' -f $d.Setting)
+        $before = if ([string]$d.Baseline) { [string]$d.Baseline } else { '(not present)' }
+        $after = if ([string]$d.Current) { [string]$d.Current } else { '(not present)' }
+        Write-Host '    Before  : ' -NoNewline; Write-Host $before -ForegroundColor $(if ($d.Baseline) { 'Red' } else { 'DarkGray' })
+        Write-Host '    After   : ' -NoNewline; Write-Host $after -ForegroundColor $(if ($d.Current) { 'Green' } else { 'DarkGray' })
+        if ($d.Change -eq 'Modified' -and ('{0} {1}' -f $d.Baseline, $d.Current) -match ';\s') {
+            # List values: show which items were removed and which were added
+            $bl = @(([string]$d.Baseline) -split ';\s*' | Where-Object { $_ })
+            $cl = @(([string]$d.Current) -split ';\s*' | Where-Object { $_ })
+            foreach ($x in @($bl | Where-Object { $cl -notcontains $_ })) { Write-Host ('      - {0}' -f $x) -ForegroundColor Red }
+            foreach ($x in @($cl | Where-Object { $bl -notcontains $_ })) { Write-Host ('      + {0}' -f $x) -ForegroundColor Green }
+        }
+    }
+    Write-Host ''
+}
+
 function Get-CliOutputFolder {
-    $f = if ($OutputFolder) { $OutputFolder } else { Get-DefaultOutputFolder }
+    if (-not $OutputFolder -and $Browse) {
+        $script:OutputFolderChoice = Select-CliFolder 'Folder where the reports are saved' (Get-DefaultOutputFolder)
+    }
+    $f = if ($script:OutputFolderChoice) { $script:OutputFolderChoice } elseif ($OutputFolder) { $OutputFolder } else { Get-DefaultOutputFolder }
+    $script:OutputFolderChoice = $f
     if (-not (Test-Path -LiteralPath $f)) { $null = New-Item -ItemType Directory -Path $f -Force }
     return (Convert-Path -LiteralPath $f)
 }
@@ -1780,6 +1874,21 @@ if ($script:CliMode) {
                 Open-Report $file
             }
             'Compare' {
+                $pickOther = $false
+                if (-not $Baseline) {
+                    Write-Log 'Select the baseline HTML export in the window that opens...'
+                    $Baseline = Select-CliHtmlFile 'Select the baseline HTML export' $(if ($OutputFolder) { $OutputFolder } else { Get-DefaultOutputFolder })
+                    $pickOther = -not $Other
+                }
+                elseif ($Browse -and -not $Other) { $pickOther = $true }
+                if ($pickOther) {
+                    Initialize-CliDialogs
+                    $ans = [System.Windows.Forms.MessageBox]::Show($script:DialogOwner,
+                        "Compare the baseline with another HTML export?`r`n`r`nYes = select a second export file`r`nNo = compare with the current tenant configuration",
+                        $script:ToolName, 'YesNoCancel', 'Question')
+                    if ($ans -eq 'Cancel') { throw 'Comparison cancelled.' }
+                    if ($ans -eq 'Yes') { $Other = Select-CliHtmlFile 'Select the HTML export to compare' (Split-Path $Baseline -Parent) }
+                }
                 $basePath = Convert-Path -LiteralPath $Baseline -ErrorAction Stop
                 Write-Log ('Loading baseline: {0}' -f $basePath)
                 $base = Import-SnapshotHtml $basePath
@@ -1825,7 +1934,7 @@ if ($script:CliMode) {
                 $rem = @($diff | Where-Object { $_.Change -eq 'Removed' }).Count
                 $mod = @($diff | Where-Object { $_.Change -eq 'Modified' }).Count
                 if ($diff.Count) {
-                    $diff | Format-Table -Property Change, Area, Object, Setting, Baseline, Current -Wrap | Out-String -Width 220 | Write-Host
+                    Write-CliDiff $diff
                     $exitCode = 2
                 }
                 Write-Log ('Differences: {0} (added {1}, removed {2}, modified {3})' -f $diff.Count, $add, $rem, $mod) $(if ($diff.Count) { 'WARN' } else { 'OK' })
@@ -1841,6 +1950,7 @@ if ($script:CliMode) {
     finally {
         $script:Tokens = @{}
         $script:Creds = $null
+        if ($script:DialogOwner) { $script:DialogOwner.Close(); $script:DialogOwner.Dispose() }
     }
     exit $exitCode
 }
@@ -1876,7 +1986,7 @@ $form.Controls.Add($tabs)
 # --- Shared log panel ----------------------------------------------------------------------------
 $logPanel = New-Object System.Windows.Forms.Panel
 $logPanel.Dock = 'Bottom'
-$logPanel.Height = 190
+$logPanel.Height = 125
 $logPanel.Padding = New-Object System.Windows.Forms.Padding(8, 4, 8, 8)
 $form.Controls.Add($logPanel)
 
@@ -1945,11 +2055,18 @@ $logPanel.Controls.Add($logBox)
 $logBox.BringToFront()
 $script:LogBox = $logBox
 
+# The controls of each tab are positioned for a 1105 x 505 page. Each tab page gets exactly that size
+# before its controls are added, so the right/bottom anchors are computed against it and then follow
+# the real size of the window (smaller or larger screens). Without this the right side of the tabs
+# (Browse buttons, before/after columns) could end up outside the visible area.
+$script:TabDesignSize = New-Object System.Drawing.Size(1105, 505)
+
 # --- Tab 1: Export -------------------------------------------------------------------------------
 $tabExport = New-Object System.Windows.Forms.TabPage
 $tabExport.Text = '  Export configuration  '
 $tabExport.Padding = New-Object System.Windows.Forms.Padding(10)
 $tabs.TabPages.Add($tabExport)
+$tabExport.Size = $script:TabDesignSize
 
 $grpCred = New-Ctl GroupBox $tabExport 15 12 540 150 'App registration credentials'
 $null = New-Ctl Label $grpCred 15 32 160 20 'Tenant ID'
@@ -1992,6 +2109,7 @@ $lblInfo.Text = "The export produces a single self-contained HTML file (no exter
 $tabCompare = New-Object System.Windows.Forms.TabPage
 $tabCompare.Text = '  Compare configurations  '
 $tabs.TabPages.Add($tabCompare)
+$tabCompare.Size = $script:TabDesignSize
 
 $null = New-Ctl Label $tabCompare 15 20 180 20 'Baseline (HTML export)'
 $txtBase = New-Ctl TextBox $tabCompare 200 17 770 24 '' 'Top,Left,Right'
@@ -2019,7 +2137,58 @@ foreach ($i in @('All changes', 'Added', 'Removed', 'Modified')) { $null = $cmbC
 $cmbChange.SelectedIndex = 0
 $lblSummary = New-Ctl Label $tabCompare 545 190 545 20 'No comparison run yet.' 'Top,Left,Right'
 
-$grid = New-Ctl DataGridView $tabCompare 15 220 1075 270 '' 'Top,Bottom,Left,Right'
+# Results grid on top, details of the selected difference (value before / after) below
+$split = New-Ctl SplitContainer $tabCompare 15 220 1075 270 '' 'Top,Bottom,Left,Right'
+$split.Orientation = 'Horizontal'
+$split.SplitterWidth = 6
+$split.Panel2MinSize = 90
+$split.Panel1MinSize = 60
+$split.FixedPanel = 'Panel2'
+
+$grid = New-Object System.Windows.Forms.DataGridView
+$grid.Dock = 'Fill'
+$split.Panel1.Controls.Add($grid)
+
+$detLayout = New-Object System.Windows.Forms.TableLayoutPanel
+$detLayout.Dock = 'Fill'
+$detLayout.ColumnCount = 2
+$detLayout.RowCount = 3
+$null = $detLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 50)))
+$null = $detLayout.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle('Percent', 50)))
+$null = $detLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('Absolute', 24)))
+$null = $detLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('Absolute', 20)))
+$null = $detLayout.RowStyles.Add((New-Object System.Windows.Forms.RowStyle('Percent', 100)))
+$split.Panel2.Controls.Add($detLayout)
+
+$lblDetSetting = New-Object System.Windows.Forms.Label
+$lblDetSetting.Dock = 'Fill'; $lblDetSetting.AutoEllipsis = $true; $lblDetSetting.TextAlign = 'MiddleLeft'
+$lblDetSetting.Font = New-Object System.Drawing.Font('Segoe UI Semibold', 9.5)
+$lblDetSetting.Text = 'Select a difference to see the value before and after.'
+$detLayout.Controls.Add($lblDetSetting, 0, 0)
+$detLayout.SetColumnSpan($lblDetSetting, 2)
+
+$lblBefore = New-Object System.Windows.Forms.Label
+$lblBefore.Text = 'BEFORE (baseline)'; $lblBefore.Dock = 'Fill'; $lblBefore.TextAlign = 'BottomLeft'
+$lblBefore.Font = New-Object System.Drawing.Font('Segoe UI', 8, [System.Drawing.FontStyle]::Bold)
+$lblBefore.ForeColor = [System.Drawing.Color]::FromArgb(185, 28, 28)
+$detLayout.Controls.Add($lblBefore, 0, 1)
+$lblAfter = New-Object System.Windows.Forms.Label
+$lblAfter.Text = 'AFTER (current)'; $lblAfter.Dock = 'Fill'; $lblAfter.TextAlign = 'BottomLeft'
+$lblAfter.Font = $lblBefore.Font
+$lblAfter.ForeColor = [System.Drawing.Color]::FromArgb(21, 128, 61)
+$detLayout.Controls.Add($lblAfter, 1, 1)
+
+$txtBefore = New-Object System.Windows.Forms.TextBox
+$txtAfter = New-Object System.Windows.Forms.TextBox
+foreach ($t in @($txtBefore, $txtAfter)) {
+    $t.Multiline = $true; $t.ReadOnly = $true; $t.ScrollBars = 'Vertical'; $t.Dock = 'Fill'
+    $t.Font = New-Object System.Drawing.Font('Consolas', 10.5, [System.Drawing.FontStyle]::Bold)
+}
+$txtBefore.BackColor = [System.Drawing.Color]::FromArgb(254, 242, 242); $txtBefore.ForeColor = [System.Drawing.Color]::FromArgb(153, 27, 27)
+$txtAfter.BackColor = [System.Drawing.Color]::FromArgb(240, 253, 244); $txtAfter.ForeColor = [System.Drawing.Color]::FromArgb(22, 101, 52)
+$detLayout.Controls.Add($txtBefore, 0, 2)
+$detLayout.Controls.Add($txtAfter, 1, 2)
+
 $grid.ReadOnly = $true
 $grid.AllowUserToAddRows = $false
 $grid.AllowUserToDeleteRows = $false
@@ -2028,9 +2197,14 @@ $grid.SelectionMode = 'FullRowSelect'
 $grid.AutoSizeColumnsMode = 'Fill'
 $grid.BackgroundColor = [System.Drawing.Color]::White
 $grid.BorderStyle = 'FixedSingle'
-foreach ($col in @(@('Change', 'Change', 9), @('Area', 'Area', 14), @('Object', 'Policy / object', 20), @('Setting', 'Setting', 27), @('Baseline', 'Baseline value', 15), @('Current', 'Current value', 15))) {
+foreach ($col in @(@('Change', 'Change', 8), @('Area', 'Area', 11), @('Object', 'Policy / object', 17), @('Setting', 'Setting', 24), @('Baseline', 'BEFORE (baseline)', 20), @('Current', 'AFTER (current)', 20))) {
     $i = $grid.Columns.Add($col[0], $col[1])
     $grid.Columns[$i].FillWeight = $col[2]
+}
+$grid.Columns['Baseline'].DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(185, 28, 28)
+$grid.Columns['Current'].DefaultCellStyle.ForeColor = [System.Drawing.Color]::FromArgb(21, 128, 61)
+foreach ($n in @('Baseline', 'Current')) {
+    $grid.Columns[$n].DefaultCellStyle.Font = New-Object System.Drawing.Font('Consolas', 9.5, [System.Drawing.FontStyle]::Bold)
 }
 
 # --- Tab 3: API permissions ----------------------------------------------------------------------
@@ -2038,6 +2212,7 @@ $tabPerm = New-Object System.Windows.Forms.TabPage
 $tabPerm.Text = '  API permissions  '
 $tabPerm.Padding = New-Object System.Windows.Forms.Padding(10)
 $tabs.TabPages.Add($tabPerm)
+$tabPerm.Size = $script:TabDesignSize
 $rtPerm = New-Object System.Windows.Forms.RichTextBox
 $rtPerm.Dock = 'Fill'; $rtPerm.ReadOnly = $true; $rtPerm.BackColor = [System.Drawing.Color]::White
 $rtPerm.Font = New-Object System.Drawing.Font('Consolas', 9.5)
@@ -2154,6 +2329,52 @@ $btnOut.Add_Click({
     })
 $btnBase.Add_Click({ $f = Select-HtmlFile 'Select the baseline HTML export'; if ($f) { $txtBase.Text = $f } })
 $btnOther.Add_Click({ $f = Select-HtmlFile 'Select the HTML export to compare'; if ($f) { $txtOther.Text = $f; $rbFile.Checked = $true } })
+
+# Path fields: double-click opens the selection window, files and folders can be dragged from Explorer
+$tip = New-Object System.Windows.Forms.ToolTip
+$tip.SetToolTip($txtBase, 'Double-click to select the file, or drag an HTML export here')
+$tip.SetToolTip($txtOther, 'Double-click to select the file, or drag an HTML export here')
+$tip.SetToolTip($txtOut, 'Double-click to select the folder, or drag a folder here')
+$txtBase.Add_DoubleClick({ $btnBase.PerformClick() })
+$txtOther.Add_DoubleClick({ $btnOther.PerformClick() })
+$txtOut.Add_DoubleClick({ $btnOut.PerformClick() })
+foreach ($tb in @($txtBase, $txtOther, $txtOut)) {
+    $tb.AllowDrop = $true
+    $tb.Add_DragEnter({
+            param($s, $e)
+            $e.Effect = if ($e.Data.GetDataPresent([System.Windows.Forms.DataFormats]::FileDrop)) { 'Copy' } else { 'None' }
+        })
+    $tb.Add_DragDrop({
+            param($s, $e)
+            $p = @($e.Data.GetData([System.Windows.Forms.DataFormats]::FileDrop))[0]
+            if (-not $p) { return }
+            if ($s -eq $txtOut) {
+                if (-not (Test-Path -LiteralPath $p -PathType Container)) { $p = Split-Path $p -Parent }
+                $s.Text = $p
+            }
+            elseif (Test-Path -LiteralPath $p -PathType Leaf) {
+                $s.Text = $p
+                if ($s -eq $txtOther) { $rbFile.Checked = $true }
+            }
+        })
+}
+
+$grid.Add_CurrentCellChanged({
+        $r = $grid.CurrentRow
+        if (-not $r -or $r.Index -lt 0) {
+            $lblDetSetting.Text = 'Select a difference to see the value before and after.'
+            $txtBefore.Text = ''; $txtAfter.Text = ''
+            return
+        }
+        $lblDetSetting.Text = '{0}  -  {1}  >  {2}' -f $r.Cells['Change'].Value, $r.Cells['Object'].Value, $r.Cells['Setting'].Value
+        $b = [string]$r.Cells['Baseline'].Value; $c = [string]$r.Cells['Current'].Value
+        $txtBefore.Text = if ($b) { $b -replace '; ', "`r`n" } else { '(not present)' }
+        $txtAfter.Text = if ($c) { $c -replace '; ', "`r`n" } else { '(not present)' }
+    })
+
+$form.Add_Shown({
+        try { $split.SplitterDistance = [Math]::Max($split.Panel1MinSize, $split.Height - 120 - $split.SplitterWidth) } catch { }
+    })
 $txtOther.Add_TextChanged({ if ($txtOther.Text) { $rbFile.Checked = $true } })
 
 $btnTest.Add_Click({

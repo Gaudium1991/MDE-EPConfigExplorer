@@ -1,13 +1,13 @@
-# Report generati: contengono la configurazione del tenant, non vanno versionati
+# Generated reports: they contain the tenant configuration and must not be committed
 MDE-EP-Exports/
 MDE-EP-Config_*.html
 MDE-EP-Diff_*.html
 
-# File locali con credenziali
+# Local files with credentials
 .env
 *.secret
 
-# Sistema operativo / editor
+# Operating system / editor
 .DS_Store
 Thumbs.db
 .vscode/
